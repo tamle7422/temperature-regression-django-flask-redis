@@ -1,0 +1,52 @@
+{% extends 'predictions/base.html' %}
+
+{% block content %}
+<h1>📊 Prediction History</h1>
+<p style="color: #718096; margin-bottom: 30px; font-size: 1.1em;">
+    View all previous temperature predictions stored in Redis.
+</p>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Retrieve History</button>
+</form>
+
+{% if error %}
+<div class="error">
+    <strong>Error:</strong> {{ error }}
+</div>
+{% endif %}
+
+{% if history %}
+<div class="history-list">
+    <h2 style="color: #2d3748; margin-bottom: 20px;">
+        Found {{ history|length }} prediction{{ history|length|pluralize }} in history
+    </h2>
+    
+    {% for item in history %}
+    <div class="history-item">
+        <h3>Prediction #{{ forloop.counter }}</h3>
+        <p class="timestamp">Timestamp: {{ item.timestamp }}</p>
+        <div class="predictions-grid">
+            {% for month, temp in item.predictions.items %}
+            <div class="prediction-card">
+                <h3>{{ month }}</h3>
+                <div class="temp">{{ temp }}°C</div>
+            </div>
+            {% endfor %}
+        </div>
+        {% if item.plot_url %}
+        <div class="plot-container">
+            <h3 style="color: #2d3748; margin: 20px 0 10px 0;">Temperature Curve</h3>
+            <img src="{{ item.plot_url }}" alt="Temperature Plot for {{ item.timestamp }}">
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% elif request.method == 'POST' %}
+<p style="color: #718096; margin-top: 30px; font-size: 1.1em;">
+    No prediction history found. Generate some predictions first!
+</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'predictions/base.html' %}
+
+{% block content %}
+<h1>🌡️ Temperature Prediction</h1>
+<p style="color: #718096; margin-bottom: 30px; font-size: 1.1em;">
+    Predict monthly temperatures for the entire year using machine learning regression.
+</p>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Generate Predictions</button>
+</form>
+
+{% if error %}
+<div class="error">
+    <strong>Error:</strong> {{ error }}
+</div>
+{% endif %}
+
+{% if predictions %}
+<div style="margin-top: 40px;">
+    <h2 style="color: #2d3748; margin-bottom: 20px;">Monthly Temperature Predictions</h2>
+    <div class="predictions-grid">
+        {% for month, temp in predictions.items %}
+        <div class="prediction-card">
+            <h3>{{ month }}</h3>
+            <div class="temp">{{ temp }}°C</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% if plot_base64 %}
+<div class="plot-container" style="margin: 40px 0; text-align: center;">
+    <h2 style="color: #2d3748; margin-bottom: 20px;">Annual Temperature Curve</h2>
+    <img 
+        src="data:image/png;base64,{{ plot_base64 }}" 
+        alt="Annual Temperature Predictions Curve"
+        style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);"
+    >
+</div>
+{% endif %}
+
+<p class="timestamp" style="text-align: center; margin-top: 20px;">
+    Generated at: {{ timestamp }}
+</p>
+{% endif %}
+{% endblock %}
